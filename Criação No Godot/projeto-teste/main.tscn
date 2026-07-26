@@ -1,0 +1,131 @@
+[gd_scene format=3 uid="uid://bvrq7hh4drihr"]
+
+[ext_resource type="Texture2D" uid="uid://dn12p4yu3dysm" path="res://icon.svg" id="1_0xm2m"]
+[ext_resource type="Texture2D" uid="uid://dnn2d10pd0b22" path="res://Imagem colada.png" id="2_0xm2m"]
+[ext_resource type="Script" uid="uid://ehlod3n5svr7" path="res://collision_shape_2d.gd" id="3_1bvp3"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_kpdlg"]
+size = Vector2(825, 205)
+
+[sub_resource type="GDScript" id="GDScript_n478d"]
+script/source = "extends CharacterBody2D
+
+
+const SPEED = 300.0
+const JUMP_VELOCITY = -600.0
+const DASH_SPEED = 800
+var da_dash = false
+var pod_dash = true
+var tempo_dash = 1.0
+var para_ar = true
+
+func _physics_process(delta: float) -> void:
+	if da_dash:
+		tempo_dash -= delta
+		
+		if tempo_dash <= 0:
+			da_dash = false
+		move_and_slide()
+		return
+	var direction = Input.get_axis(\"ui_left\", \"ui_right\")
+	# Add the gravity.
+	if not is_on_floor():
+		velocity += get_gravity() * delta
+	# Handle jump.
+	if Input.is_action_just_pressed(\"ui_accept\") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+
+	# Get the input direction and handle the movement/deceleration.
+	# As good practice, you should replace UI actions with custom gameplay actions.
+	if direction:
+		velocity.x = direction * SPEED
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
+			
+
+	if Input.is_action_just_pressed(\"dash\") and pod_dash:
+		velocity.x = direction * DASH_SPEED
+		velocity.y = 0
+		da_dash = true
+		pod_dash = false
+		tempo_dash = 0.2
+	if is_on_floor():
+		pod_dash = true
+	move_and_slide()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nypb2"]
+size = Vector2(128, 126)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ixyu2"]
+size = Vector2(140.5, 126.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n478d"]
+size = Vector2(221, 332)
+
+[node name="Node2D" type="Node2D" unique_id=708772721]
+position = Vector2(-361, -221)
+
+[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=503957800]
+
+[node name="piso" type="CollisionShape2D" parent="StaticBody2D" unique_id=417884282]
+position = Vector2(391.5, 598)
+shape = SubResource("RectangleShape2D_kpdlg")
+script = ExtResource("3_1bvp3")
+
+[node name="Sprite2D" type="Sprite2D" parent="StaticBody2D" unique_id=742672860]
+position = Vector2(586.125, 598)
+scale = Vector2(1.6731293, 0.27445653)
+texture = ExtResource("2_0xm2m")
+
+[node name="StaticBody2D" type="StaticBody2D" parent="StaticBody2D" unique_id=716925068]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D/StaticBody2D" unique_id=2134515648]
+position = Vector2(888, 481)
+shape = SubResource("RectangleShape2D_kpdlg")
+script = ExtResource("3_1bvp3")
+
+[node name="Sprite2D" type="Sprite2D" parent="StaticBody2D/StaticBody2D" unique_id=784975820]
+position = Vector2(899.00006, 482)
+scale = Vector2(1.1210035, 0.27445653)
+texture = ExtResource("2_0xm2m")
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1745241534]
+script = SubResource("GDScript_n478d")
+
+[node name="Sprite2D" type="Sprite2D" parent="CharacterBody2D" unique_id=1632459075]
+position = Vector2(1020, 127)
+texture = ExtResource("1_0xm2m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=1448922071]
+position = Vector2(1019, 127)
+shape = SubResource("RectangleShape2D_nypb2")
+
+[node name="Camera2D" type="Camera2D" parent="CharacterBody2D" unique_id=393265651]
+position = Vector2(894, 257)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 2.0
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=261613121]
+position = Vector2(-4, 4)
+
+[node name="Sprite2D" type="Sprite2D" parent="StaticBody2D2" unique_id=359239569]
+position = Vector2(184, 284)
+texture = ExtResource("1_0xm2m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=1543566407]
+position = Vector2(185, 288)
+shape = SubResource("RectangleShape2D_ixyu2")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="." unique_id=371245745]
+position = Vector2(-8, -26)
+
+[node name="Sprite2D" type="Sprite2D" parent="StaticBody2D3" unique_id=1137497340]
+position = Vector2(-85, 382)
+scale = Vector2(0.25281408, 0.5526088)
+texture = ExtResource("2_0xm2m")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D3" unique_id=656188021]
+position = Vector2(-105, 397)
+shape = SubResource("RectangleShape2D_n478d")
